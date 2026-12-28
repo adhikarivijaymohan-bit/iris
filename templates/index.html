@@ -1,0 +1,120 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>IRIS | Flower Prediction</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', path='/style.css') }}">
+
+</head>
+
+<body>
+
+    <header>
+        <h2>🌸 IRIS</h2>
+        <p>AI Powered Flower Classification</p>
+    </header>
+
+    <section class="hero">
+        <h1>Discover the Beauty of Flowers</h1>
+
+        <p>
+            Enter flower measurements and let Machine Learning
+            identify the Iris species.
+        </p>
+    </section>
+
+    <main class="container">
+
+        <div class="prediction-box">
+
+            <h2>Flower Measurements</h2>
+
+            <form id="prediction-form">
+
+                <div class="input-group">
+                    <label for="sepal_length">Sepal Length (cm)</label>
+                    <input type="number"
+                    id="sepal_length"
+                    name="sepal_length"
+                    step="0.1"
+                    min="0.01"
+                    max="10"
+                    placeholder="Example: 5.1"
+                    required>
+                </div>
+
+                <div class="input-group">
+                    <label for="sepal_width">Sepal Width (cm)</label>
+                    <input type="number"
+                    id="sepal_width"
+                    name="sepal_width"
+                    step="0.1"
+                    min="0.01"
+                    max="10"
+                    placeholder="Example: 3.5"
+                    required>
+                </div>
+
+                <div class="input-group">
+                    <label for="petal_length">Petal Length (cm)</label>
+                    <input type="number"
+                    id="petal_length"
+                    name="petal_length"
+                    step="0.1"
+                    min="0.01"
+                    max="10"
+                    placeholder="Example: 1.4"
+                    required>
+                </div>
+
+                <div class="input-group">
+                    <label for="petal_width">Petal Width (cm)</label>
+                    <input type="number"
+                    id="petal_width"
+                    name="petal_width"
+                    step="0.1"
+                    min="0.01"
+                    max="10"
+                    placeholder="Example: 0.2"
+                    required>
+                </div>
+
+                <button type="submit">
+                    Predict Flower →
+                </button>
+
+            </form>
+
+        </div>
+
+        <div class="result-box">
+
+            <h2>Prediction Result</h2>
+
+            <div id="result" aria-live="polite" aria-atomic="true">
+                <div class="flower-icon">🌺</div>
+
+                <h3>Your result will appear here</h3>
+
+                <p>Enter measurements to identify your flower.</p>
+            </div>
+
+        </div>
+
+    </main>
+
+    <footer>
+        <p>IRIS Flower Classification | Machine Learning Project</p>
+    </footer>
+
+    <script src="{{ url_for('static', path='/script.js') }}">
+    </script>
+
+</body>
+</html>
