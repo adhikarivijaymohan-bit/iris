@@ -1,0 +1,74 @@
+name: CI and Render Deploy
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Compile Python files
+        run: python -m compileall -q main.py train_model.py
+
+      - name: Smoke-test predictions
+        run: |
+          python - <<'PY'
+          from main import FlowerInput, app, predict
+
+          assert app.title == "IRIS Flower Prediction"
+
+          normal_prediction = predict(FlowerInput(
+              sepal_length=5.1,
+              sepal_width=3.5,
+              petal_length=1.4,
+              petal_width=0.2,
+          ))
+          assert normal_prediction.flower
+          assert normal_prediction.not_applicable_percentage == 0
+
+          large_value_prediction = predict(FlowerInput(
+              sepal_length=20000000000000000000000000000,
+              sepal_width=3.5,
+              petal_length=1.4,
+              petal_width=0.2,
+          ))
+          assert large_value_prediction.flower
+          assert large_value_prediction.not_applicable_percentage == 25
+          PY
+
+  deploy:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Trigger Render deploy
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo "::error::Add RENDER_DEPLOY_HOOK_URL in GitHub Actions secrets."
+            exit 1
+          fi
+          curl --fail --silent --show-error "$RENDER_DEPLOY_HOOK_URL"

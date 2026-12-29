@@ -7,7 +7,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
 
-from train_model import FEATURE_NAMES, SPECIES_NAMES, train_and_save_model
+from train_model import FEATURE_NAMES, FEATURE_RANGES, SPECIES_NAMES, train_and_save_model
 
 BASE_DIR = Path(__file__).resolve().parent
 MODEL_PATH = BASE_DIR / "iris_model.joblib"
@@ -32,23 +32,30 @@ templates = Jinja2Templates(directory=BASE_DIR / "templates")
 
 
 class FlowerInput(BaseModel):
-    sepal_length: float = Field(gt=0, le=10, description="Sepal length in centimeters")
-    sepal_width: float = Field(gt=0, le=10, description="Sepal width in centimeters")
-    petal_length: float = Field(gt=0, le=10, description="Petal length in centimeters")
-    petal_width: float = Field(gt=0, le=10, description="Petal width in centimeters")
+    sepal_length: float = Field(gt=0, allow_inf_nan=False, description="Sepal length in centimeters")
+    sepal_width: float = Field(gt=0, allow_inf_nan=False, description="Sepal width in centimeters")
+    petal_length: float = Field(gt=0, allow_inf_nan=False, description="Petal length in centimeters")
+    petal_width: float = Field(gt=0, allow_inf_nan=False, description="Petal width in centimeters")
 
 
 class PredictionResponse(BaseModel):
     flower: str
     confidence: float
     probabilities: dict[str, float]
+    not_applicable_percentage: float
 
 
 @app.get("/", name="home")
 def home(request: Request):
+    field_names = ("sepal_length", "sepal_width", "petal_length", "petal_width")
+    feature_ranges = {
+        field_name: FEATURE_RANGES[feature_name]
+        for field_name, feature_name in zip(field_names, FEATURE_NAMES)
+    }
     return templates.TemplateResponse(
         request=request,
         name="index.html",
+        context={"feature_ranges": feature_ranges},
     )
 
 
@@ -60,6 +67,11 @@ def predict(data: FlowerInput) -> PredictionResponse:
         data.petal_length,
         data.petal_width,
     ]
+    out_of_range_count = sum(
+        value < FEATURE_RANGES[name][0] or value > FEATURE_RANGES[name][1]
+        for name, value in zip(FEATURE_NAMES, values)
+    )
+
     features = pd.DataFrame([values], columns=FEATURE_NAMES)
 
     predicted_class = int(model.predict(features)[0])
@@ -73,6 +85,7 @@ def predict(data: FlowerInput) -> PredictionResponse:
         flower=SPECIES_NAMES[predicted_class],
         confidence=probabilities[SPECIES_NAMES[predicted_class]],
         probabilities=probabilities,
+        not_applicable_percentage=round(out_of_range_count / len(values) * 100, 2),
     )
 
 

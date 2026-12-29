@@ -10,6 +10,10 @@ from sklearn.preprocessing import StandardScaler
 iris = load_iris()
 FEATURE_NAMES = list(iris.feature_names)
 SPECIES_NAMES = [f"Iris {name.title()}" for name in iris.target_names]
+FEATURE_RANGES = {
+    name: (float(iris.data[:, index].min()), float(iris.data[:, index].max()))
+    for index, name in enumerate(FEATURE_NAMES)
+}
 
 
 def train_and_save_model(model_path: Path) -> Pipeline:

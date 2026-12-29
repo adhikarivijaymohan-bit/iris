@@ -1,120 +1,155 @@
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+    <meta name="theme-color" content="#f5f7f2">
+    <meta name="description" content="Predict an Iris flower species from four measurements with an interactive machine learning demo.">
     <title>IRIS | Flower Prediction</title>
-
-    <link rel="stylesheet"
-    href="{{ url_for('static', path='/style.css') }}">
-
+    <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}">
+    <script src="{{ url_for('static', path='/script.js') }}" defer></script>
 </head>
-
 <body>
-
-    <header>
-        <h2>🌸 IRIS</h2>
-        <p>AI Powered Flower Classification</p>
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand" href="/" aria-label="Iris home">
+                <span class="brand-mark" aria-hidden="true">✿</span>
+                <span class="brand-text">
+                    <strong>IRIS</strong>
+                    <span>Flower classifier</span>
+                </span>
+            </a>
+            <nav class="site-nav" aria-label="Main navigation">
+                <a href="#predictor">Predict</a>
+                <a href="#about">About</a>
+            </nav>
+            <span class="model-status"><span class="status-dot"></span> Model ready</span>
+        </div>
     </header>
 
-    <section class="hero">
-        <h1>Discover the Beauty of Flowers</h1>
+    <main>
+        <section class="hero">
+            <div class="hero-content">
+                <p class="eyebrow"><span class="eyebrow-line"></span> A tiny field guide, powered by machine learning</p>
+                <h1>Four measurements.<br><span>One Iris discovery.</span></h1>
+                <p class="hero-copy">Explore the classic Iris dataset. Enter the flower’s dimensions and see which species the model thinks is the closest match.</p>
+                <a class="hero-link" href="#predictor">Start a prediction <span aria-hidden="true">↓</span></a>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+                <div class="art-orbit orbit-one"></div>
+                <div class="art-orbit orbit-two"></div>
+                <div class="art-flower">✿</div>
+                <span class="art-label label-one">setosa</span>
+                <span class="art-label label-two">versicolor</span>
+                <span class="art-label label-three">virginica</span>
+            </div>
+        </section>
 
-        <p>
-            Enter flower measurements and let Machine Learning
-            identify the Iris species.
-        </p>
-    </section>
-
-    <main class="container">
-
-        <div class="prediction-box">
-
-            <h2>Flower Measurements</h2>
-
-            <form id="prediction-form">
-
-                <div class="input-group">
-                    <label for="sepal_length">Sepal Length (cm)</label>
-                    <input type="number"
-                    id="sepal_length"
-                    name="sepal_length"
-                    step="0.1"
-                    min="0.01"
-                    max="10"
-                    placeholder="Example: 5.1"
-                    required>
+        <section class="predictor-section" id="predictor" aria-labelledby="predictor-title">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">THE CLASSIFIER</p>
+                    <h2 id="predictor-title">Make a prediction</h2>
                 </div>
-
-                <div class="input-group">
-                    <label for="sepal_width">Sepal Width (cm)</label>
-                    <input type="number"
-                    id="sepal_width"
-                    name="sepal_width"
-                    step="0.1"
-                    min="0.01"
-                    max="10"
-                    placeholder="Example: 3.5"
-                    required>
-                </div>
-
-                <div class="input-group">
-                    <label for="petal_length">Petal Length (cm)</label>
-                    <input type="number"
-                    id="petal_length"
-                    name="petal_length"
-                    step="0.1"
-                    min="0.01"
-                    max="10"
-                    placeholder="Example: 1.4"
-                    required>
-                </div>
-
-                <div class="input-group">
-                    <label for="petal_width">Petal Width (cm)</label>
-                    <input type="number"
-                    id="petal_width"
-                    name="petal_width"
-                    step="0.1"
-                    min="0.01"
-                    max="10"
-                    placeholder="Example: 0.2"
-                    required>
-                </div>
-
-                <button type="submit">
-                    Predict Flower →
-                </button>
-
-            </form>
-
-        </div>
-
-        <div class="result-box">
-
-            <h2>Prediction Result</h2>
-
-            <div id="result" aria-live="polite" aria-atomic="true">
-                <div class="flower-icon">🌺</div>
-
-                <h3>Your result will appear here</h3>
-
-                <p>Enter measurements to identify your flower.</p>
+                <p>Measurements are in centimeters. Use any positive decimal value; the observed dataset ranges are shown as a guide.</p>
             </div>
 
-        </div>
+            <div class="predictor-grid">
+                <section class="card form-card" aria-labelledby="measurements-title">
+                    <div class="card-heading">
+                        <span class="step-number">01</span>
+                        <div>
+                            <h3 id="measurements-title">Flower measurements</h3>
+                            <p>All four measurements are needed.</p>
+                        </div>
+                    </div>
 
+                    <form id="prediction-form">
+                        <div class="field-grid">
+                            <div class="input-group">
+                                <label for="sepal_length">Sepal length <span>(cm)</span></label>
+                                <input type="number" id="sepal_length" name="sepal_length" step="any" min="0" inputmode="decimal" aria-describedby="sepal_length-range" required>
+                                <p class="range-hint" id="sepal_length-range">Observed range: <strong>{{ "%.1f"|format(feature_ranges.sepal_length[0]) }}–{{ "%.1f"|format(feature_ranges.sepal_length[1]) }} cm</strong></p>
+                            </div>
+                            <div class="input-group">
+                                <label for="sepal_width">Sepal width <span>(cm)</span></label>
+                                <input type="number" id="sepal_width" name="sepal_width" step="any" min="0" inputmode="decimal" aria-describedby="sepal_width-range" required>
+                                <p class="range-hint" id="sepal_width-range">Observed range: <strong>{{ "%.1f"|format(feature_ranges.sepal_width[0]) }}–{{ "%.1f"|format(feature_ranges.sepal_width[1]) }} cm</strong></p>
+                            </div>
+                            <div class="input-group">
+                                <label for="petal_length">Petal length <span>(cm)</span></label>
+                                <input type="number" id="petal_length" name="petal_length" step="any" min="0" inputmode="decimal" aria-describedby="petal_length-range" required>
+                                <p class="range-hint" id="petal_length-range">Observed range: <strong>{{ "%.1f"|format(feature_ranges.petal_length[0]) }}–{{ "%.1f"|format(feature_ranges.petal_length[1]) }} cm</strong></p>
+                            </div>
+                            <div class="input-group">
+                                <label for="petal_width">Petal width <span>(cm)</span></label>
+                                <input type="number" id="petal_width" name="petal_width" step="any" min="0" inputmode="decimal" aria-describedby="petal_width-range" required>
+                                <p class="range-hint" id="petal_width-range">Observed range: <strong>{{ "%.1f"|format(feature_ranges.petal_width[0]) }}–{{ "%.1f"|format(feature_ranges.petal_width[1]) }} cm</strong></p>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button class="button-primary" type="submit">
+                                <span class="button-label">Predict species</span>
+                                <span aria-hidden="true">→</span>
+                            </button>
+                            <button class="button-secondary" type="reset">Clear</button>
+                        </div>
+                        <p class="form-note"><span aria-hidden="true">✦</span> Your measurements are only used for this prediction.</p>
+                    </form>
+                </section>
+
+                <section class="card result-card" aria-labelledby="result-title">
+                    <div class="card-heading result-heading">
+                        <span class="step-number">02</span>
+                        <div>
+                            <h3 id="result-title">Your result</h3>
+                            <p>Species match and class probabilities.</p>
+                        </div>
+                    </div>
+                    <div id="result" aria-live="polite" aria-atomic="true">
+                        <div class="empty-state">
+                            <div class="empty-flower" aria-hidden="true">✿</div>
+                            <h4>Your Iris is waiting</h4>
+                            <p>Enter the four measurements to reveal the model’s prediction.</p>
+                            <span class="empty-caption">3 species · 4 measurements</span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </section>
+
+        <section class="about-section" id="about" aria-labelledby="about-title">
+            <div class="about-intro">
+                <p class="eyebrow">A LITTLE CONTEXT</p>
+                <h2 id="about-title">How to read your result</h2>
+                <p>This demo uses the well-known Iris dataset, with measurements from three species of iris flowers.</p>
+            </div>
+            <div class="about-cards">
+                <article class="about-card">
+                    <span class="about-icon" aria-hidden="true">01</span>
+                    <h3>Prediction confidence</h3>
+                    <p>Shows the model’s probability for its top species match. It is not a guarantee of correctness.</p>
+                </article>
+                <article class="about-card">
+                    <span class="about-icon" aria-hidden="true">02</span>
+                    <h3>Not applicable</h3>
+                    <p>Shows the share of entered measurements outside the dataset’s observed range. It is a range check, not a probability.</p>
+                </article>
+                <article class="about-card">
+                    <span class="about-icon" aria-hidden="true">03</span>
+                    <h3>Observed ranges</h3>
+                    <p>Ranges beside each field come directly from the dataset. Values inside them are within the model’s known data.</p>
+                </article>
+            </div>
+        </section>
     </main>
 
-    <footer>
-        <p>IRIS Flower Classification | Machine Learning Project</p>
+    <footer class="site-footer">
+        <a class="footer-brand" href="/">✿ IRIS</a>
+        <p>A small exploration of the classic Iris dataset.</p>
+        <a href="#predictor">Back to predictor ↑</a>
     </footer>
-
-    <script src="{{ url_for('static', path='/script.js') }}">
-    </script>
-
 </body>
 </html>
